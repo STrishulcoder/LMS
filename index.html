@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LMS – Library Maintenance System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0f0e0c;--surface:#1a1916;--surface2:#232119;--border:#2e2c28;
+  --accent:#c9a84c;--accent2:#e8c87a;--text:#f0ead8;--muted:#8a8472;
+  --danger:#c0392b;--success:#27ae60;--info:#2980b9;
+  --radius:10px;--shadow:0 4px 24px rgba(0,0,0,.5);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;
+  background:radial-gradient(ellipse at 60% 30%,#2a2206 0%,#0f0e0c 70%);}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:44px 38px;width:400px;max-width:95vw;box-shadow:0 0 60px rgba(201,168,76,.08);}
+.logo{text-align:center;margin-bottom:26px;}
+.logo-icon{font-size:2.5rem;margin-bottom:8px;}
+.logo h1{font-family:'Playfair Display',serif;font-size:1.65rem;color:var(--accent);}
+.logo p{color:var(--muted);font-size:.82rem;margin-top:3px;}
+.form-group{margin-bottom:15px;}
+label{display:block;font-size:.77rem;color:var(--muted);margin-bottom:5px;letter-spacing:.05em;text-transform:uppercase;}
+input,select,textarea{width:100%;padding:10px 13px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:var(--radius);
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;border:none;transition:all .2s;}
+.btn-primary{background:var(--accent);color:#0f0e0c;}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:#e74c3c;}
+.btn-success{background:var(--success);color:#fff;}
+.btn-success:hover{background:#2ecc71;}
+.btn-info{background:var(--info);color:#fff;}
+.btn-info:hover{background:#3498db;}
+.btn-sm{padding:5px 12px;font-size:.8rem;}
+.btn-full{width:100%;justify-content:center;}
+.role-tabs{display:flex;gap:5px;margin-bottom:16px;background:var(--surface2);padding:4px;border-radius:var(--radius);}
+.role-tab{flex:1;padding:7px 5px;border-radius:8px;cursor:pointer;border:none;
+  background:transparent;color:var(--muted);font-size:.81rem;font-family:'DM Sans',sans-serif;transition:all .2s;text-align:center;}
+.role-tab.active{background:var(--accent);color:#0f0e0c;font-weight:600;}
+.hint-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:9px 13px;font-size:.79rem;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+.hint-box strong{color:var(--accent);}
+.hint-box .role-desc{margin-top:4px;font-size:.76rem;}
+.login-err{color:var(--danger);font-size:.81rem;margin-top:7px;text-align:center;}
+.reg-link{text-align:center;font-size:.81rem;color:var(--muted);margin-top:12px;}
+.reg-link span{color:var(--accent);cursor:pointer;text-decoration:underline;}
+/* APP */
+#app{display:none;}
+.layout{display:flex;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{width:228px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:50;}
+.sidebar-logo{padding:17px 18px 13px;border-bottom:1px solid var(--border);}
+.sidebar-logo h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent);}
+.sidebar-logo span{font-size:.7rem;color:var(--muted);font-family:'DM Mono',monospace;}
+.sidebar-user{padding:11px 18px;border-bottom:1px solid var(--border);}
+.user-chip{display:flex;align-items:center;gap:9px;}
+.user-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7b5c1e);
+  display:flex;align-items:center;justify-content:center;font-size:.88rem;font-weight:700;color:#0f0e0c;flex-shrink:0;}
+.user-name{font-size:.87rem;font-weight:500;}
+.user-role{font-size:.71rem;color:var(--muted);text-transform:capitalize;}
+nav{flex:1;padding:9px 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;
+  font-size:.86rem;color:var(--muted);transition:all .14s;border-left:3px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:var(--surface2);}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(201,168,76,.07);}
+.nav-item .icon{font-size:.95rem;width:17px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--danger);color:#fff;font-size:.67rem;
+  padding:1px 6px;border-radius:20px;font-family:'DM Mono',monospace;}
+.sidebar-footer{padding:13px 18px;border-top:1px solid var(--border);}
+/* MAIN */
+.main{margin-left:228px;flex:1;padding:24px 28px;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;animation:fadeIn .2s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+.page-header h2{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--text);}
+.page-header p{color:var(--muted);font-size:.83rem;margin-top:2px;}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:17px;transition:border-color .2s;}
+.stat-card:hover{border-color:var(--accent);}
+.stat-label{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;}
+.stat-val{font-size:1.85rem;font-family:'DM Mono',monospace;color:var(--accent);margin:4px 0 2px;font-weight:500;}
+.stat-sub{font-size:.74rem;color:var(--muted);}
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:18px;}
+.table-header{padding:13px 17px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-header h3{font-size:.92rem;font-weight:600;}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{padding:8px 13px;font-size:.73rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;text-align:left;white-space:nowrap;}
+td{padding:10px 13px;font-size:.86rem;border-bottom:1px solid #1e1c18;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:.73rem;font-weight:500;}
+.badge-green{background:rgba(39,174,96,.15);color:#27ae60;}
+.badge-red{background:rgba(192,57,43,.15);color:#e74c3c;}
+.badge-yellow{background:rgba(201,168,76,.15);color:var(--accent);}
+.badge-blue{background:rgba(41,128,185,.15);color:#3498db;}
+.badge-purple{background:rgba(142,68,173,.15);color:#9b59b6;}
+/* SEARCH */
+.search-row{display:flex;gap:9px;margin-bottom:15px;flex-wrap:wrap;}
+.search-input{position:relative;flex:1;min-width:170px;}
+.search-input input{padding-left:34px;}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.88rem;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:13px;
+  padding:24px;width:490px;max-width:95vw;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow);animation:slideUp .2s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:16px;color:var(--accent);}
+.modal-footer{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:9px;padding:10px 17px;font-size:.86rem;color:var(--text);
+  box-shadow:var(--shadow);z-index:999;opacity:0;transform:translateY(8px);
+  transition:all .28s;pointer-events:none;max-width:310px;}
+#toast.show{opacity:1;transform:none;}
+#toast.toast-ok{border-color:var(--success);}
+#toast.toast-err{border-color:var(--danger);}
+#toast.toast-info{border-color:var(--info);}
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:780px){.two-col{grid-template-columns:1fr}}
+/* BOOK GRID (student) */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
+.book-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;
+  padding:16px;transition:all .18s;position:relative;overflow:hidden;}
+.book-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.4);}
+.bc-stripe{position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);}
+.bc-stripe.issued{background:var(--danger);}
+.bc-stripe.reserved{background:var(--info);}
+.bc-cat{font-size:.69rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:7px;}
+.bc-title{font-size:.93rem;font-weight:600;color:var(--text);margin-bottom:3px;line-height:1.3;}
+.bc-author{font-size:.78rem;color:var(--muted);margin-bottom:11px;}
+.bc-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;}
+.queue-tag{display:inline-block;background:rgba(41,128,185,.15);color:#3498db;
+  font-size:.72rem;padding:2px 8px;border-radius:20px;}
+/* MY BOOKS (student) */
+.my-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.my-item:last-child{border:none;}
+.my-icon{width:36px;height:36px;border-radius:8px;background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.my-info{flex:1;}
+.my-title{font-size:.89rem;font-weight:500;}
+.my-meta{font-size:.77rem;color:var(--muted);margin-top:1px;}
+.overdue-text{color:var(--danger)!important;}
+/* EMPTY STATE */
+.empty{text-align:center;padding:30px 16px;color:var(--muted);}
+.empty .ei{font-size:2rem;margin-bottom:8px;}
+.empty p{font-size:.86rem;}
+/* PROFILE */
+.profile-header{display:flex;align-items:center;gap:18px;margin-bottom:22px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.profile-avatar{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#7b5c1e);
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:700;color:#0f0e0c;flex-shrink:0;}
+.profile-name{font-family:'Playfair Display',serif;font-size:1.25rem;}
+.profile-role{color:var(--muted);font-size:.82rem;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      <h1>LMS</h1>
+      <p>Library Maintenance System · University Edition</p>
+    </div>
+    <div class="role-tabs" id="roleTabs">
+      <button class="role-tab active" data-role="admin">Admin</button>
+      <button class="role-tab" data-role="librarian">Librarian</button>
+      <button class="role-tab" data-role="student">Student</button>
+    </div>
+    <div class="hint-box" id="loginHint">
+      <strong>Admin</strong> — Enter any username &amp; any password to sign in as Admin.
+    </div>
+    <div class="form-group">
+      <label>Username <span style="color:var(--muted);font-size:.73rem">(choose any name)</span></label>
+      <input type="text" id="loginUser" placeholder="Type any username you like"/>
+    </div>
+    <div class="form-group">
+      <label>Password <span style="color:var(--muted);font-size:.73rem">(any password works)</span></label>
+      <input type="password" id="loginPass" placeholder="Type any password"/>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Sign In →</button>
+    <div class="login-err" id="loginErr"></div>
+    <div class="reg-link">New student? <span onclick="openRegister()">Register here</span></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <h2>📚 LMS</h2>
+        <span>Library Maintenance System</span>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-chip">
+          <div class="user-avatar" id="sideAvatar">A</div>
+          <div>
+            <div class="user-name" id="sideName">Admin</div>
+            <div class="user-role" id="sideRole">admin</div>
+          </div>
+        </div>
+      </div>
+      <nav id="sideNav"></nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-full btn-sm" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page" id="page-dashboard">
+        <div class="page-header"><div><h2>Dashboard</h2><p>Library overview</p></div></div>
+        <div class="stats-grid" id="dashStats"></div>
+        <div class="two-col">
+          <div class="table-wrap">
+            <div class="table-header"><h3>📋 Recent Transactions</h3></div>
+            <table><thead><tr><th>Book</th><th>Member</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="recentTx"></tbody></table>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header"><h3>⚠️ Overdue Books</h3></div>
+            <table><thead><tr><th>Book</th><th>Member</th><th>Due Date</th><th>Fine</th></tr></thead>
+            <tbody id="overdueTbl"></tbody></table>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><h3>📌 Pending Reservations</h3></div>
+          <table><thead><tr><th>Book</th><th>Reserved By</th><th>Date</th><th>Queue</th><th>Action</th></tr></thead>
+          <tbody id="dashResTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- STUDENT HOME -->
+      <div class="page" id="page-student-home">
+        <div class="page-header"><div><h2 id="stuWelcome">Welcome!</h2><p>Your library dashboard</p></div></div>
+        <div class="stats-grid" id="stuStats"></div>
+        <div class="two-col">
+          <div>
+            <div class="table-wrap">
+              <div class="table-header"><h3>📖 My Issued Books</h3></div>
+              <div style="padding:4px 16px 14px" id="myIssuedBooks"></div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-header"><h3>📌 My Reservations</h3></div>
+              <div style="padding:4px 16px 14px" id="myReservations"></div>
+            </div>
+          </div>
+          <div>
+            <div class="table-wrap">
+              <div class="table-header"><h3>💰 My Fines</h3></div>
+              <div style="padding:4px 16px 14px" id="myFines"></div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-header"><h3>📚 Available Now</h3></div>
+              <div style="padding:4px 16px 14px" id="availNow"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BROWSE (student) -->
+      <div class="page" id="page-browse">
+        <div class="page-header"><div><h2>Browse Books</h2><p>Issue or reserve any book</p></div></div>
+        <div class="search-row">
+          <div class="search-input">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="browseSearch" placeholder="Search title, author, category…" oninput="renderBrowse()">
+          </div>
+          <select id="browseCat" onchange="renderBrowse()" style="width:145px">
+            <option value="">All Categories</option>
+            <option>Science</option><option>Mathematics</option><option>Literature</option>
+            <option>History</option><option>Technology</option><option>Reference</option>
+          </select>
+          <select id="browseStatus" onchange="renderBrowse()" style="width:135px">
+            <option value="">All</option>
+            <option value="Available">Available</option>
+            <option value="Issued">Issued</option>
+          </select>
+        </div>
+        <div class="book-grid" id="bookGrid"></div>
+      </div>
+
+      <!-- BOOKS -->
+      <div class="page" id="page-books">
+        <div class="page-header">
+          <div><h2>Book Management</h2><p>Manage library inventory</p></div>
+          <button class="btn btn-primary" onclick="openBookModal()">＋ Add Book</button>
+        </div>
+        <div class="search-row">
+          <div class="search-input">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="bookSearch" placeholder="Search books…" oninput="renderBooks()">
+          </div>
+          <select id="bookCatF" onchange="renderBooks()" style="width:145px">
+            <option value="">All Categories</option>
+            <option>Science</option><option>Mathematics</option><option>Literature</option>
+            <option>History</option><option>Technology</option><option>Reference</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Status</th><th>Queue</th><th>Actions</th></tr></thead>
+          <tbody id="booksTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="page" id="page-members">
+        <div class="page-header">
+          <div><h2>Member Management</h2><p>Register and manage members</p></div>
+          <button class="btn btn-primary" onclick="openMemberModal()">＋ Add Member</button>
+        </div>
+        <div class="search-row">
+          <div class="search-input">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="memberSearch" placeholder="Search members…" oninput="renderMembers()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>Issued</th><th>Reserved</th><th>Fines</th><th>Actions</th></tr></thead>
+          <tbody id="membersTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- ISSUE/RETURN -->
+      <div class="page" id="page-issue">
+        <div class="page-header"><div><h2>Issue &amp; Return</h2><p>Process book transactions</p></div></div>
+        <div class="two-col">
+          <div class="table-wrap" style="padding:18px">
+            <h3 style="margin-bottom:14px;font-size:.95rem">📤 Issue Book</h3>
+            <div class="form-group"><label>Member</label><select id="issueMember" onchange="checkMemberWarn()"></select></div>
+            <div id="memberWarn"></div>
+            <div class="form-group"><label>Book</label><select id="issueBook"></select></div>
+            <div class="form-row">
+              <div class="form-group"><label>Issue Date</label><input type="date" id="issueDate"></div>
+              <div class="form-group"><label>Due Date</label><input type="date" id="issueDue"></div>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="doIssue()">📤 Issue Book</button>
+          </div>
+          <div class="table-wrap" style="padding:18px">
+            <h3 style="margin-bottom:14px;font-size:.95rem">📥 Return Book</h3>
+            <div class="form-group"><label>Active Transaction</label><select id="returnTx" onchange="showFinePreview()"></select></div>
+            <div class="form-group"><label>Return Date</label><input type="date" id="returnDate" onchange="showFinePreview()"></div>
+            <div id="finePreview"></div>
+            <button class="btn btn-success btn-full" onclick="doReturn()">📥 Process Return</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-header"><h3>📋 All Transactions</h3></div>
+          <table><thead><tr><th>ID</th><th>Member</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Status</th></tr></thead>
+          <tbody id="txTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- RESERVATIONS -->
+      <div class="page" id="page-reservations">
+        <div class="page-header"><div><h2>Reservations</h2><p>Manage book reservation queue</p></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Book</th><th>Member</th><th>Reserved On</th><th>Queue #</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="allResTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- FINES -->
+      <div class="page" id="page-fines">
+        <div class="page-header"><div><h2>Fine Management</h2><p>Track &amp; clear overdue fines</p></div></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Fine ID</th><th>Member</th><th>Book</th><th>Days Late</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="finesTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="page" id="page-search">
+        <div class="page-header"><div><h2>Search Books</h2><p>Find any book in inventory</p></div></div>
+        <div class="search-row">
+          <div class="search-input" style="flex:1">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="globalSearch" placeholder="Search title, author, category, ID…" oninput="renderSearch()">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Category</th><th>Publisher</th><th>Status</th><th>Queue</th></tr></thead>
+          <tbody id="searchTbl"></tbody></table>
+        </div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="page" id="page-reports">
+        <div class="page-header"><div><h2>Reports</h2><p>Library statistics</p></div></div>
+        <div class="stats-grid" id="rptStats"></div>
+        <div class="two-col">
+          <div class="table-wrap">
+            <div class="table-header"><h3>📚 Top Issued Books</h3></div>
+            <table><thead><tr><th>Title</th><th>Times Issued</th></tr></thead>
+            <tbody id="topBooksTbl"></tbody></table>
+          </div>
+          <div class="table-wrap">
+            <div class="table-header"><h3>👤 Active Borrowers</h3></div>
+            <table><thead><tr><th>Name</th><th>Books</th><th>Reservations</th><th>Fines</th></tr></thead>
+            <tbody id="borrowersTbl"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="page" id="page-admin">
+        <div class="page-header">
+          <div><h2>Administration</h2><p>Users &amp; system config</p></div>
+          <button class="btn btn-primary" onclick="openUserModal()">＋ Add User</button>
+        </div>
+        <div class="two-col">
+          <div class="table-wrap">
+            <div class="table-header"><h3>👥 System Users</h3></div>
+            <table><thead><tr><th>ID</th><th>Username</th><th>Role</th><th>Linked Member</th><th>Action</th></tr></thead>
+            <tbody id="usersTbl"></tbody></table>
+          </div>
+          <div class="table-wrap" style="padding:18px">
+            <h3 style="margin-bottom:13px;font-size:.93rem">⚙️ System Configuration</h3>
+            <div class="form-group"><label>Fine Rate (₹/day)</label><input type="number" id="cfgFine" value="2" min="1"></div>
+            <div class="form-group"><label>Max Books Per Member</label><input type="number" id="cfgMax" value="5" min="1"></div>
+            <div class="form-group"><label>Default Loan Period (days)</label><input type="number" id="cfgLoan" value="14" min="1"></div>
+            <div class="form-group"><label>Max Reservations Per Member</label><input type="number" id="cfgResMax" value="3" min="1"></div>
+            <button class="btn btn-primary" onclick="saveConfig()">💾 Save Configuration</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="page" id="page-profile">
+        <div class="page-header"><div><h2>My Profile</h2><p>Account &amp; personal details</p></div></div>
+        <div class="profile-header">
+          <div class="profile-avatar" id="profAvatar">S</div>
+          <div><div class="profile-name" id="profName">Student</div><div class="profile-role" id="profRole">student</div></div>
+        </div>
+        <div class="two-col">
+          <div class="table-wrap" style="padding:18px">
+            <h3 style="margin-bottom:13px;font-size:.93rem">📝 Update Details</h3>
+            <div class="form-group"><label>Full Name</label><input type="text" id="profFullName"></div>
+            <div class="form-group"><label>Email</label><input type="email" id="profEmail"></div>
+            <div class="form-group"><label>Phone</label><input type="text" id="profPhone"></div>
+            <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+          </div>
+          <div class="table-wrap" style="padding:18px">
+            <h3 style="margin-bottom:13px;font-size:.93rem">🔑 Change Password</h3>
+            <div class="form-group"><label>New Password</label><input type="password" id="newPass1" placeholder="Enter new password"></div>
+            <div class="form-group"><label>Confirm Password</label><input type="password" id="newPass2" placeholder="Confirm password"></div>
+            <button class="btn btn-outline" onclick="changePass()">Update Password</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="registerModal">
+  <div class="modal">
+    <div class="modal-title">📝 Student Self-Registration</div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="regName"></div>
+      <div class="form-group"><label>Username *</label><input type="text" id="regUser"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Password *</label><input type="password" id="regPass"></div>
+      <div class="form-group"><label>Email *</label><input type="email" id="regEmail"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone</label><input type="text" id="regPhone"></div>
+      <div class="form-group"><label>Role</label>
+        <select id="regRole"><option>Student</option><option>Faculty</option><option>Staff</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('registerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doRegister()">Register &amp; Login →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="bookModal">
+  <div class="modal">
+    <div class="modal-title" id="bookModalTitle">Add Book</div>
+    <div class="form-row">
+      <div class="form-group"><label>Title *</label><input type="text" id="bTitle"></div>
+      <div class="form-group"><label>Author *</label><input type="text" id="bAuthor"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Publisher</label><input type="text" id="bPublisher"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="bCat"><option>Science</option><option>Mathematics</option><option>Literature</option>
+          <option>History</option><option>Technology</option><option>Reference</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label>Book ID *</label><input type="text" id="bId" placeholder="e.g. BK011"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('bookModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBook()">Save Book</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <div class="modal-title" id="memberModalTitle">Add Member</div>
+    <div class="form-row">
+      <div class="form-group"><label>Full Name *</label><input type="text" id="mName"></div>
+      <div class="form-group"><label>Member ID *</label><input type="text" id="mId" placeholder="e.g. STU010"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Role</label>
+        <select id="mRole"><option>Student</option><option>Faculty</option><option>Staff</option></select>
+      </div>
+      <div class="form-group"><label>Email *</label><input type="text" id="mEmail"></div>
+    </div>
+    <div class="form-group"><label>Phone</label><input type="text" id="mPhone"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('memberModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember()">Save Member</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-title">Add System User</div>
+    <div class="form-row">
+      <div class="form-group"><label>Username</label><input type="text" id="uName"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="uPass"></div>
+    </div>
+    <div class="form-group"><label>Role</label>
+      <select id="uRole"><option>admin</option><option>librarian</option><option>student</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('userModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Add User</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="reserveModal">
+  <div class="modal">
+    <div class="modal-title">📌 Reserve This Book</div>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">
+      This book is currently <strong style="color:var(--danger)">Issued</strong>. Reserve it and you'll be notified when it's available.
+    </p>
+    <div id="resBkInfo" style="background:var(--surface2);border-radius:8px;padding:13px;margin-bottom:12px;font-size:.87rem;"></div>
+    <div id="resQueueInfo" style="font-size:.82rem;color:var(--muted);margin-bottom:4px;"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('reserveModal')">Cancel</button>
+      <button class="btn btn-info" onclick="confirmReserve()">📌 Confirm Reservation</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════
+//  DATA
+// ═══════════════════════════════════
+let CU = null; // current user
+let editBkId = null, editMbId = null, pendResBkId = null;
+
+const CFG = { fineRate:2, maxBooks:5, loanDays:14, maxReserve:3 };
+
+const users = [
+  { id:'U001', username:'admin',     password:'admin123', role:'admin',     memberId:null },
+  { id:'U002', username:'librarian', password:'lib123',   role:'librarian', memberId:null },
+  { id:'U003', username:'arjun',     password:'any',      role:'student',   memberId:'STU001' },
+  { id:'U004', username:'priya',     password:'any',      role:'student',   memberId:'STU002' },
+];
+
+const books = [
+  { id:'BK001', title:'Introduction to Algorithms',   author:'Cormen',             publisher:'MIT Press',    category:'Technology',  status:'Available' },
+  { id:'BK002', title:'Operating System Concepts',    author:'Silberschatz',       publisher:'Wiley',        category:'Technology',  status:'Issued'    },
+  { id:'BK003', title:'Database System Concepts',     author:'Korth',              publisher:'McGraw-Hill',  category:'Technology',  status:'Available' },
+  { id:'BK004', title:'Discrete Mathematics',         author:'Kenneth Rosen',      publisher:'McGraw-Hill',  category:'Mathematics', status:'Available' },
+  { id:'BK005', title:'Engineering Physics',          author:'Gaur & Gupta',       publisher:'Dhanpat Rai',  category:'Science',     status:'Issued'    },
+  { id:'BK006', title:'The Great Gatsby',             author:'F. Scott Fitzgerald',publisher:'Scribner',     category:'Literature',  status:'Available' },
+  { id:'BK007', title:'Modern India',                 author:'Bipin Chandra',      publisher:'NCERT',        category:'History',     status:'Available' },
+  { id:'BK008', title:'Computer Networks',            author:'Tanenbaum',          publisher:'Prentice Hall',category:'Technology',  status:'Available' },
+  { id:'BK009', title:'Linear Algebra',               author:'Gilbert Strang',     publisher:'Wellesley',    category:'Mathematics', status:'Issued'    },
+  { id:'BK010', title:'Data Structures in C',         author:'Noel Kalicharan',    publisher:'Cambridge',    category:'Technology',  status:'Available' },
+];
+
+const members = [
+  { id:'STU001', name:'Arjun Sharma',    role:'Student', email:'arjun@uni.edu',  phone:'9876543210', status:'Active' },
+  { id:'STU002', name:'Priya Nair',      role:'Student', email:'priya@uni.edu',  phone:'9876543211', status:'Active' },
+  { id:'FAC001', name:'Dr. Ravi Kumar',  role:'Faculty', email:'ravi@uni.edu',   phone:'9876543212', status:'Active' },
+  { id:'STU003', name:'Sneha Reddy',     role:'Student', email:'sneha@uni.edu',  phone:'9876543213', status:'Active' },
+  { id:'FAC002', name:'Prof. Anita Das', role:'Faculty', email:'anita@uni.edu',  phone:'9876543214', status:'Active' },
+];
+
+const transactions = [
+  { id:'TX001', memberId:'STU001', bookId:'BK002', issueDate:'2025-03-15', dueDate:'2025-03-29', returnDate:'2025-03-28', fine:0,  status:'Returned' },
+  { id:'TX002', memberId:'STU002', bookId:'BK005', issueDate:'2025-03-20', dueDate:'2025-04-03', returnDate:null,         fine:0,  status:'Active'   },
+  { id:'TX003', memberId:'FAC001', bookId:'BK001', issueDate:'2025-03-10', dueDate:'2025-03-24', returnDate:'2025-03-30', fine:12, status:'Returned' },
+  { id:'TX004', memberId:'STU003', bookId:'BK009', issueDate:'2025-03-25', dueDate:'2025-04-08', returnDate:null,         fine:0,  status:'Active'   },
+];
+
+const fines = [
+  { id:'FN001', memberId:'FAC001', bookId:'BK001', txId:'TX003', daysLate:6, amount:12, status:'Pending' },
+];
+
+const reservations = [];
+
+// ═══════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════
+const todayStr = () => new Date().toISOString().split('T')[0];
+const addDays  = (d,n) => { const dt=new Date(d); dt.setDate(dt.getDate()+n); return dt.toISOString().split('T')[0]; };
+const diffDays = (a,b) => Math.ceil((new Date(a)-new Date(b))/86400000);
+const getBook  = id => books.find(b=>b.id===id);
+const getMember= id => members.find(m=>m.id===id);
+const activeTxOf = mId => transactions.filter(t=>t.memberId===mId&&t.status==='Active');
+const pendFineOf = mId => fines.filter(f=>f.memberId===mId&&f.status==='Pending').reduce((s,f)=>s+f.amount,0);
+const pendResOf  = mId => reservations.filter(r=>r.memberId===mId&&r.status==='Pending');
+const bookQueue  = bId => reservations.filter(r=>r.bookId===bId&&r.status==='Pending');
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');});
+
+let _tt;
+function toast(msg,type='ok'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=`show toast-${type}`;
+  clearTimeout(_tt); _tt=setTimeout(()=>el.className='',3500);
+}
+
+function updateBadges(){
+  document.querySelectorAll('.nav-badge').forEach(b=>b.remove());
+  if(!CU) return;
+  if(CU.role==='student'&&CU.memberId){
+    const mId=CU.memberId;
+    const rc=pendResOf(mId).length;
+    const fc=fines.filter(f=>f.memberId===mId&&f.status==='Pending').length;
+    if(rc){const el=document.querySelector('.nav-item[data-page="browse"]');if(el)el.insertAdjacentHTML('beforeend',`<span class="nav-badge">${rc}</span>`);}
+    if(fc){const el=document.querySelector('.nav-item[data-page="fines"]');if(el)el.insertAdjacentHTML('beforeend',`<span class="nav-badge">${fc}</span>`);}
+  }
+  if(CU.role!=='student'){
+    const rc=reservations.filter(r=>r.status==='Pending').length;
+    if(rc){const el=document.querySelector('.nav-item[data-page="reservations"]');if(el)el.insertAdjacentHTML('beforeend',`<span class="nav-badge">${rc}</span>`);}
+  }
+}
+
+// ═══════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════
+let loginRole='admin';
+document.querySelectorAll('.role-tab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.role-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); loginRole=btn.dataset.role;
+    const h={
+      admin:'<strong>Admin</strong> — Full access to all features. Type any username &amp; password.',
+      librarian:'<strong>Librarian</strong> — Manage books, members &amp; transactions. Type any username &amp; password.',
+      student:'<strong>Student</strong> — Browse &amp; reserve books. Type any username &amp; password.<br><span class="role-desc">New here? Register below to create a member profile.</span>',
+    };
+    document.getElementById('loginHint').innerHTML=h[loginRole];
+  });
+});
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u){document.getElementById('loginErr').textContent='Please enter a username.';return;}
+  if(!p){document.getElementById('loginErr').textContent='Please enter a password.';return;}
+
+  if(loginRole==='student'){
+    // For students: check if username already exists as a registered student
+    const existing=users.find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.role==='student');
+    if(existing){
+      // returning student — any password accepted
+      CU=existing;
+    } else {
+      // New student typing a fresh username — auto-create a guest student account with no member profile
+      // They should register properly for full features, but we let them in as a basic student
+      const uId='U'+String(users.length+1).padStart(3,'0');
+      const newUser={id:uId,username:u,password:p,role:'student',memberId:null};
+      users.push(newUser);
+      CU=newUser;
+      toast(`Welcome, ${u}! Register below to get full student features.`,'info');
+    }
+  } else {
+    // Admin / Librarian: any username, any password — role tab decides
+    // Check if this username already exists for this role, else create on the fly
+    const existing=users.find(x=>x.username.toLowerCase()===u.toLowerCase()&&x.role===loginRole);
+    if(existing){
+      CU=existing;
+    } else {
+      const uId='U'+String(users.length+1).padStart(3,'0');
+      const newUser={id:uId,username:u,password:p,role:loginRole,memberId:null};
+      users.push(newUser);
+      CU=newUser;
+    }
+  }
+
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('loginErr').textContent='';
+  initApp();
+}
+
+function openRegister(){
+  ['regName','regUser','regPass','regEmail','regPhone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('registerModal').classList.add('open');
+}
+
+function doRegister(){
+  const name=document.getElementById('regName').value.trim();
+  const uname=document.getElementById('regUser').value.trim();
+  const pass=document.getElementById('regPass').value;
+  const email=document.getElementById('regEmail').value.trim();
+  const phone=document.getElementById('regPhone').value.trim();
+  const role=document.getElementById('regRole').value;
+  if(!name||!uname||!pass||!email){toast('Please fill all required fields','err');return;}
+  if(users.find(u=>u.username===uname)){toast('Username already taken','err');return;}
+  const prefix=role.substring(0,3).toUpperCase();
+  const mId=prefix+String(members.length+1).padStart(3,'0');
+  members.push({id:mId,name,role,email,phone,status:'Active'});
+  const uId='U'+String(users.length+1).padStart(3,'0');
+  users.push({id:uId,username:uname,password:pass,role:'student',memberId:mId});
+  toast('Registered! Logging you in…');
+  closeModal('registerModal');
+  CU=users[users.length-1];
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  initApp();
+}
+
+function logout(){
+  CU=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').textContent='';
+}
+
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ═══════════════════════════════════
+//  NAV
+// ═══════════════════════════════════
+const navCfg={
+  admin:    ['dashboard','books','members','issue','reservations','fines','search','reports','admin'],
+  librarian:['dashboard','books','members','issue','reservations','fines','search','reports'],
+  student:  ['student-home','browse','fines','profile'],
+};
+const navMeta={
+  dashboard:    {icon:'🏠',label:'Dashboard'},
+  books:        {icon:'📗',label:'Books'},
+  members:      {icon:'👥',label:'Members'},
+  issue:        {icon:'🔄',label:'Issue / Return'},
+  reservations: {icon:'📌',label:'Reservations'},
+  fines:        {icon:'💰',label:'Fines'},
+  search:       {icon:'🔍',label:'Search Books'},
+  reports:      {icon:'📊',label:'Reports'},
+  admin:        {icon:'⚙️',label:'Administration'},
+  'student-home':{icon:'🏠',label:'My Dashboard'},
+  browse:       {icon:'📚',label:'Browse Books'},
+  profile:      {icon:'👤',label:'My Profile'},
+};
+
+function initApp(){
+  document.getElementById('sideAvatar').textContent=CU.username[0].toUpperCase();
+  document.getElementById('sideName').textContent=CU.username;
+  document.getElementById('sideRole').textContent=CU.role;
+  const nav=document.getElementById('sideNav');
+  nav.innerHTML='';
+  (navCfg[CU.role]||[]).forEach(key=>{
+    const m=navMeta[key];
+    const el=document.createElement('div');
+    el.className='nav-item'; el.dataset.page=key;
+    el.innerHTML=`<span class="icon">${m.icon}</span><span>${m.label}</span>`;
+    el.addEventListener('click',()=>showPage(key));
+    nav.appendChild(el);
+  });
+  populateDDs();
+  showPage(navCfg[CU.role][0]);
+}
+
+function showPage(key){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+key)?.classList.add('active');
+  document.querySelector(`.nav-item[data-page="${key}"]`)?.classList.add('active');
+  ({
+    dashboard:renderDashboard,books:renderBooks,members:renderMembers,
+    issue:renderIssue,reservations:renderReservations,fines:renderFines,
+    search:renderSearch,reports:renderReports,admin:renderAdmin,
+    'student-home':renderStudentHome,browse:renderBrowse,profile:renderProfile,
+  })[key]?.();
+  updateBadges();
+}
+
+// ═══════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════
+function renderDashboard(){
+  const avail=books.filter(b=>b.status==='Available').length;
+  const pendRes=reservations.filter(r=>r.status==='Pending').length;
+  const pendFine=fines.filter(f=>f.status==='Pending').reduce((s,f)=>s+f.amount,0);
+  document.getElementById('dashStats').innerHTML=[
+    {label:'Total Books',val:books.length,sub:`${avail} available`},
+    {label:'Currently Issued',val:books.filter(b=>b.status==='Issued').length,sub:'out of library'},
+    {label:'Members',val:members.length,sub:'registered'},
+    {label:'Pending Reservations',val:pendRes,sub:'in queue'},
+    {label:'Pending Fines',val:'₹'+pendFine,sub:'to collect'},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-val">${s.val}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+
+  const recent=[...transactions].reverse().slice(0,6);
+  document.getElementById('recentTx').innerHTML=recent.map(t=>{
+    const m=getMember(t.memberId),b=getBook(t.bookId);
+    return `<tr><td>${b?.title||t.bookId}</td><td>${m?.name||t.memberId}</td>
+      <td><span class="badge ${t.status==='Active'?'badge-blue':'badge-green'}">${t.status}</span></td>
+      <td>${t.issueDate}</td></tr>`;
+  }).join('')||`<tr><td colspan="4" class="empty"><p>No transactions yet</p></td></tr>`;
+
+  const now=new Date();
+  const ov=transactions.filter(t=>t.status==='Active'&&new Date(t.dueDate)<now);
+  document.getElementById('overdueTbl').innerHTML=ov.length?ov.map(t=>{
+    const m=getMember(t.memberId),b=getBook(t.bookId);
+    const d=diffDays(todayStr(),t.dueDate);
+    return `<tr><td>${b?.title||t.bookId}</td><td>${m?.name||t.memberId}</td>
+      <td style="color:var(--danger)">${t.dueDate}</td><td style="color:var(--danger)">₹${d*CFG.fineRate}</td></tr>`;
+  }).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">✅ No overdue books</td></tr>`;
+
+  const pend=reservations.filter(r=>r.status==='Pending');
+  document.getElementById('dashResTbl').innerHTML=pend.length?pend.map(r=>{
+    const b=getBook(r.bookId),m=getMember(r.memberId);
+    const q=bookQueue(r.bookId).findIndex(x=>x.id===r.id)+1;
+    return `<tr><td>${b?.title||r.bookId}</td><td>${m?.name||r.memberId}</td><td>${r.date}</td>
+      <td><span class="queue-tag">#${q}</span></td>
+      <td><button class="btn btn-success btn-sm" onclick="fulfillRes('${r.id}')">Fulfill</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="cancelRes('${r.id}')">Cancel</button></td></tr>`;
+  }).join(''):`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:18px">No pending reservations</td></tr>`;
+}
+
+// ═══════════════════════════════════
+//  STUDENT HOME
+// ═══════════════════════════════════
+function renderStudentHome(){
+  const mId=CU.memberId;
+  const member=getMember(mId);
+  if(!member){document.getElementById('stuStats').innerHTML='<p style="color:var(--muted);padding:16px">No member profile linked.</p>';return;}
+  document.getElementById('stuWelcome').textContent=`Welcome, ${member.name.split(' ')[0]}! 👋`;
+  const myAct=activeTxOf(mId);
+  const myRes=pendResOf(mId);
+  const myFineAmt=pendFineOf(mId);
+  const now=new Date();
+  const ovCt=myAct.filter(t=>new Date(t.dueDate)<now).length;
+  document.getElementById('stuStats').innerHTML=[
+    {label:'Books Issued',val:myAct.length,sub:`of ${CFG.maxBooks} max`},
+    {label:'Reservations',val:myRes.length,sub:`of ${CFG.maxReserve} max`},
+    {label:'Overdue',val:ovCt,sub:ovCt>0?'⚠️ return soon':'all on time'},
+    {label:'Pending Fines',val:'₹'+myFineAmt,sub:myFineAmt>0?'please clear':'clean record'},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-val">${s.val}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+
+  document.getElementById('myIssuedBooks').innerHTML=myAct.length?myAct.map(t=>{
+    const b=getBook(t.bookId); const ov=new Date(t.dueDate)<now;
+    const d=ov?diffDays(todayStr(),t.dueDate):diffDays(t.dueDate,todayStr());
+    return `<div class="my-item"><div class="my-icon">📗</div><div class="my-info">
+      <div class="my-title">${b?.title||t.bookId}</div>
+      <div class="my-meta ${ov?'overdue-text':''}">${ov?`⚠️ Overdue by ${d} day(s) — Fine: ₹${d*CFG.fineRate}`:`Due: ${t.dueDate} · ${d} day(s) left`}</div>
+    </div></div>`;
+  }).join(''):`<div class="empty"><div class="ei">📭</div><p>No books currently issued</p></div>`;
+
+  document.getElementById('myReservations').innerHTML=myRes.length?myRes.map(r=>{
+    const b=getBook(r.bookId); const q=bookQueue(r.bookId).findIndex(x=>x.id===r.id)+1;
+    return `<div class="my-item"><div class="my-icon">📌</div><div class="my-info">
+      <div class="my-title">${b?.title||r.bookId}</div>
+      <div class="my-meta">Queue #${q} · Reserved on ${r.date}</div>
+    </div><button class="btn btn-danger btn-sm" onclick="cancelMyRes('${r.id}')">Cancel</button></div>`;
+  }).join(''):`<div class="empty"><div class="ei">📌</div><p>No active reservations</p></div>`;
+
+  const myFineList=fines.filter(f=>f.memberId===mId);
+  document.getElementById('myFines').innerHTML=myFineList.length?myFineList.map(f=>{
+    const b=getBook(f.bookId);
+    return `<div class="my-item"><div class="my-icon">💰</div><div class="my-info">
+      <div class="my-title">${b?.title||f.bookId}</div>
+      <div class="my-meta">₹${f.amount} · ${f.daysLate} day(s) late</div>
+    </div><span class="badge ${f.status==='Paid'?'badge-green':'badge-red'}">${f.status}</span></div>`;
+  }).join(''):`<div class="empty"><div class="ei">✅</div><p>No fines — great record!</p></div>`;
+
+  const avBooks=books.filter(b=>b.status==='Available').slice(0,4);
+  document.getElementById('availNow').innerHTML=avBooks.length?avBooks.map(b=>
+    `<div class="my-item"><div class="my-icon">📗</div><div class="my-info">
+      <div class="my-title">${b.title}</div><div class="my-meta">${b.author} · ${b.category}</div>
+    </div><button class="btn btn-primary btn-sm" onclick="quickIssue('${b.id}')">Issue</button></div>`
+  ).join(''):`<div class="empty"><p>No books available right now</p></div>`;
+}
+
+function quickIssue(bId){
+  showPage('browse');
+  setTimeout(()=>{document.getElementById('browseSearch').value=getBook(bId)?.title||'';renderBrowse();},80);
+}
+
+function cancelMyRes(rId){
+  const r=reservations.find(x=>x.id===rId);
+  if(r){r.status='Cancelled';toast('Reservation cancelled');renderStudentHome();updateBadges();}
+}
+
+// ═══════════════════════════════════
+//  BROWSE (STUDENT)
+// ═══════════════════════════════════
+function renderBrowse(){
+  const q=(document.getElementById('browseSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('browseCat')?.value||'';
+  const st=document.getElementById('browseStatus')?.value||'';
+  const mId=CU.memberId;
+  const myAct=activeTxOf(mId);
+  const myRes=pendResOf(mId);
+  const now=new Date();
+
+  const list=books.filter(b=>
+    (!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.category.toLowerCase().includes(q)||b.id.toLowerCase().includes(q))&&
+    (!cat||b.category===cat)&&
+    (!st||(st==='Available'?b.status==='Available':b.status==='Issued'))
+  );
+
+  if(!list.length){
+    document.getElementById('bookGrid').innerHTML=`<div style="grid-column:1/-1" class="empty"><div class="ei">🔍</div><p>No books match your search</p></div>`;
+    return;
+  }
+
+  document.getElementById('bookGrid').innerHTML=list.map(b=>{
+    const isIssued=b.status==='Issued';
+    const alreadyHave=myAct.find(t=>t.bookId===b.id);
+    const alreadyRes=myRes.find(r=>r.bookId===b.id);
+    const queue=bookQueue(b.id);
+    const hasFine=pendFineOf(mId)>0;
+
+    let action='';
+    if(alreadyHave){
+      action=`<span class="badge badge-blue" style="padding:5px 10px">📖 You have this</span>`;
+    } else if(isIssued){
+      if(alreadyRes){
+        const pos=queue.findIndex(r=>r.memberId===mId)+1;
+        action=`<span class="badge badge-blue" style="padding:5px 10px">📌 Reserved #${pos}</span>
+          <button class="btn btn-danger btn-sm" onclick="cancelResByBook('${b.id}')">Cancel</button>`;
+      } else {
+        action=`<button class="btn btn-info btn-sm" onclick="openReserveModal('${b.id}')">📌 Reserve</button>`;
+        if(queue.length) action+=` <span style="font-size:.73rem;color:var(--muted)">(${queue.length} waiting)</span>`;
+      }
+    } else {
+      if(myAct.length>=CFG.maxBooks){
+        action=`<span style="font-size:.77rem;color:var(--muted)">Book limit reached</span>`;
+      } else if(hasFine){
+        action=`<span style="font-size:.77rem;color:var(--danger)">Clear fines first</span>`;
+      } else {
+        action=`<button class="btn btn-primary btn-sm" onclick="stuIssue('${b.id}')">📤 Issue Now</button>`;
+      }
+    }
+
+    const stripe=isIssued?'issued':(queue.length?'reserved':'');
+    return `<div class="book-card">
+      <div class="bc-stripe ${stripe}"></div>
+      <div class="bc-cat">${b.category}</div>
+      <div class="bc-title">${b.title}</div>
+      <div class="bc-author">${b.author} · ${b.publisher}</div>
+      <div>
+        <span class="badge ${isIssued?'badge-red':'badge-green'}" style="font-size:.72rem;padding:3px 9px">${isIssued?'● Issued':'● Available'}</span>
+        ${queue.length?`<span class="queue-tag" style="margin-left:6px">${queue.length} in queue</span>`:''}
+      </div>
+      <div class="bc-actions">${action}</div>
+    </div>`;
+  }).join('');
+}
+
+function stuIssue(bId){
+  const mId=CU.memberId;
+  if(!mId){toast('No member profile linked to your account','err');return;}
+  const bk=getBook(bId);
+  if(!bk||bk.status!=='Available'){toast('Book not available','err');return;}
+  if(activeTxOf(mId).length>=CFG.maxBooks){toast(`You already have ${CFG.maxBooks} books issued`,'err');return;}
+  if(pendFineOf(mId)>0){toast('Please clear your pending fines first','err');return;}
+  const txId='TX'+String(transactions.length+1).padStart(3,'0');
+  const id=todayStr(), dd=addDays(id,CFG.loanDays);
+  transactions.push({id:txId,memberId:mId,bookId:bId,issueDate:id,dueDate:dd,returnDate:null,fine:0,status:'Active'});
+  bk.status='Issued';
+  toast(`📗 "${bk.title}" issued! Due by ${dd}`);
+  renderBrowse(); updateBadges();
+}
+
+function openReserveModal(bId){
+  const mId=CU.memberId;
+  if(!mId){toast('No member profile','err');return;}
+  if(pendResOf(mId).length>=CFG.maxReserve){toast(`Max ${CFG.maxReserve} reservations allowed`,'err');return;}
+  pendResBkId=bId;
+  const b=getBook(bId); const q=bookQueue(bId);
+  document.getElementById('resBkInfo').innerHTML=`<strong>${b.title}</strong><br><span style="color:var(--muted)">${b.author} · ${b.category}</span>`;
+  document.getElementById('resQueueInfo').textContent=q.length?`${q.length} person(s) already waiting. You'll be #${q.length+1}.`:`You'll be first in queue!`;
+  document.getElementById('reserveModal').classList.add('open');
+}
+
+function confirmReserve(){
+  const mId=CU.memberId; const bId=pendResBkId;
+  if(!mId||!bId) return;
+  const rId='RES'+String(reservations.length+1).padStart(3,'0');
+  reservations.push({id:rId,bookId:bId,memberId:mId,date:todayStr(),status:'Pending'});
+  const q=bookQueue(bId).length;
+  toast(`📌 Reserved! You're #${q} in queue for "${getBook(bId)?.title}"`,'info');
+  closeModal('reserveModal'); renderBrowse(); updateBadges();
+}
+
+function cancelResByBook(bId){
+  const mId=CU.memberId;
+  const r=reservations.find(r=>r.bookId===bId&&r.memberId===mId&&r.status==='Pending');
+  if(r){r.status='Cancelled';toast('Reservation cancelled');renderBrowse();updateBadges();}
+}
+
+// ═══════════════════════════════════
+//  BOOKS (admin/librarian)
+// ═══════════════════════════════════
+function renderBooks(){
+  const q=(document.getElementById('bookSearch')?.value||'').toLowerCase();
+  const cat=document.getElementById('bookCatF')?.value||'';
+  const list=books.filter(b=>(!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.id.toLowerCase().includes(q))&&(!cat||b.category===cat));
+  document.getElementById('booksTbl').innerHTML=list.map(b=>{
+    const qc=bookQueue(b.id).length;
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">${b.id}</span></td>
+      <td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.category}</td>
+      <td><span class="badge ${b.status==='Available'?'badge-green':'badge-yellow'}">${b.status}</span></td>
+      <td>${qc>0?`<span class="queue-tag">${qc} waiting</span>`:'—'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="openBookModal('${b.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteBook('${b.id}')">Delete</button></td></tr>`;
+  }).join('')||`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">No books found</td></tr>`;
+}
+
+function openBookModal(id=null){
+  editBkId=id;
+  document.getElementById('bookModalTitle').textContent=id?'Edit Book':'Add Book';
+  if(id){
+    const b=getBook(id);
+    document.getElementById('bId').value=b.id; document.getElementById('bId').disabled=true;
+    document.getElementById('bTitle').value=b.title; document.getElementById('bAuthor').value=b.author;
+    document.getElementById('bPublisher').value=b.publisher; document.getElementById('bCat').value=b.category;
+  } else {
+    ['bId','bTitle','bAuthor','bPublisher'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('bId').disabled=false;
+  }
+  document.getElementById('bookModal').classList.add('open');
+}
+
+function saveBook(){
+  const id=document.getElementById('bId').value.trim();
+  const title=document.getElementById('bTitle').value.trim();
+  const author=document.getElementById('bAuthor').value.trim();
+  const publisher=document.getElementById('bPublisher').value.trim();
+  const category=document.getElementById('bCat').value;
+  if(!id||!title||!author){toast('Fill required fields','err');return;}
+  if(editBkId){Object.assign(getBook(editBkId),{title,author,publisher,category});toast('Book updated');}
+  else{if(books.find(x=>x.id===id)){toast('Book ID exists','err');return;}books.push({id,title,author,publisher,category,status:'Available'});toast('Book added');}
+  closeModal('bookModal');renderBooks();populateDDs();
+}
+
+function deleteBook(id){
+  if(getBook(id)?.status==='Issued'){toast('Cannot delete an issued book','err');return;}
+  books.splice(books.findIndex(x=>x.id===id),1);
+  toast('Book deleted');renderBooks();populateDDs();
+}
+
+// ═══════════════════════════════════
+//  MEMBERS
+// ═══════════════════════════════════
+function renderMembers(){
+  const q=(document.getElementById('memberSearch')?.value||'').toLowerCase();
+  const list=members.filter(m=>!q||m.name.toLowerCase().includes(q)||m.id.toLowerCase().includes(q)||m.email.toLowerCase().includes(q));
+  document.getElementById('membersTbl').innerHTML=list.map(m=>{
+    const issued=activeTxOf(m.id).length;
+    const res=pendResOf(m.id).length;
+    const fine=pendFineOf(m.id);
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">${m.id}</span></td>
+      <td><strong>${m.name}</strong></td>
+      <td><span class="badge ${m.role==='Faculty'?'badge-blue':m.role==='Staff'?'badge-purple':'badge-yellow'}">${m.role}</span></td>
+      <td>${m.email}</td><td>${issued}</td><td>${res}</td>
+      <td>${fine>0?`<span style="color:var(--danger)">₹${fine}</span>`:'₹0'}</td>
+      <td><button class="btn btn-outline btn-sm" onclick="openMemberModal('${m.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="deleteMember('${m.id}')">Delete</button></td></tr>`;
+  }).join('')||`<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px">No members found</td></tr>`;
+}
+
+function openMemberModal(id=null){
+  editMbId=id;
+  document.getElementById('memberModalTitle').textContent=id?'Edit Member':'Add Member';
+  if(id){
+    const m=getMember(id);
+    document.getElementById('mId').value=m.id; document.getElementById('mId').disabled=true;
+    document.getElementById('mName').value=m.name; document.getElementById('mRole').value=m.role;
+    document.getElementById('mEmail').value=m.email; document.getElementById('mPhone').value=m.phone;
+  } else {
+    ['mId','mName','mEmail','mPhone'].forEach(f=>document.getElementById(f).value='');
+    document.getElementById('mId').disabled=false;
+  }
+  document.getElementById('memberModal').classList.add('open');
+}
+
+function saveMember(){
+  const id=document.getElementById('mId').value.trim();
+  const name=document.getElementById('mName').value.trim();
+  const role=document.getElementById('mRole').value;
+  const email=document.getElementById('mEmail').value.trim();
+  const phone=document.getElementById('mPhone').value.trim();
+  if(!id||!name||!email){toast('Fill required fields','err');return;}
+  if(editMbId){Object.assign(getMember(editMbId),{name,role,email,phone});toast('Member updated');}
+  else{if(members.find(x=>x.id===id)){toast('Member ID exists','err');return;}members.push({id,name,role,email,phone,status:'Active'});toast('Member registered');}
+  closeModal('memberModal');renderMembers();populateDDs();
+}
+
+function deleteMember(id){
+  if(activeTxOf(id).length>0){toast('Member has active loans','err');return;}
+  members.splice(members.findIndex(x=>x.id===id),1);
+  toast('Member removed');renderMembers();populateDDs();
+}
+
+// ═══════════════════════════════════
+//  ISSUE / RETURN
+// ═══════════════════════════════════
+function populateDDs(){
+  const ms=document.getElementById('issueMember');
+  if(ms) ms.innerHTML=members.map(m=>`<option value="${m.id}">${m.name} (${m.id})</option>`).join('');
+  const bs=document.getElementById('issueBook');
+  if(bs){
+    const av=books.filter(b=>b.status==='Available');
+    bs.innerHTML=av.length?av.map(b=>`<option value="${b.id}">${b.title}</option>`).join(''):'<option value="">No books available</option>';
+  }
+  const rs=document.getElementById('returnTx');
+  if(rs){
+    const ac=transactions.filter(t=>t.status==='Active');
+    rs.innerHTML=ac.length?ac.map(t=>{const m=getMember(t.memberId),b=getBook(t.bookId);
+      return `<option value="${t.id}">${t.id}: ${m?.name||t.memberId} — ${b?.title||t.bookId}</option>`;}).join(''):'<option value="">No active loans</option>';
+  }
+}
+
+function renderIssue(){
+  populateDDs();
+  const t=todayStr();
+  document.getElementById('issueDate').value=t;
+  document.getElementById('issueDue').value=addDays(t,CFG.loanDays);
+  document.getElementById('returnDate').value=t;
+  checkMemberWarn(); showFinePreview(); renderTx();
+}
+
+function checkMemberWarn(){
+  const mId=document.getElementById('issueMember')?.value;
+  const w=document.getElementById('memberWarn');
+  if(!w||!mId){return;}
+  let h='';
+  const fine=pendFineOf(mId);
+  const ct=activeTxOf(mId).length;
+  if(fine>0) h+=`<div style="color:var(--danger);font-size:.81rem;margin-bottom:5px">⚠️ Pending fine: ₹${fine}</div>`;
+  if(ct>=CFG.maxBooks) h+=`<div style="color:var(--danger);font-size:.81rem;margin-bottom:5px">⚠️ Already has ${ct}/${CFG.maxBooks} books</div>`;
+  w.innerHTML=h;
+}
+
+function doIssue(){
+  const mId=document.getElementById('issueMember').value;
+  const bId=document.getElementById('issueBook').value;
+  const id=document.getElementById('issueDate').value;
+  const dd=document.getElementById('issueDue').value;
+  if(!mId||!bId||!id||!dd){toast('Fill all fields','err');return;}
+  if(activeTxOf(mId).length>=CFG.maxBooks){toast(`Member already has ${CFG.maxBooks} books`,'err');return;}
+  const bk=getBook(bId);
+  if(!bk||bk.status!=='Available'){toast('Book not available','err');return;}
+  const txId='TX'+String(transactions.length+1).padStart(3,'0');
+  transactions.push({id:txId,memberId:mId,bookId:bId,issueDate:id,dueDate:dd,returnDate:null,fine:0,status:'Active'});
+  bk.status='Issued';
+  toast(`✅ Issued! Transaction ${txId}`);
+  renderIssue();renderBooks();updateBadges();
+}
+
+function doReturn(){
+  const txId=document.getElementById('returnTx').value;
+  const rDate=document.getElementById('returnDate').value;
+  const tx=transactions.find(t=>t.id===txId);
+  if(!tx||tx.status!=='Active'){toast('Invalid transaction','err');return;}
+  const d=diffDays(rDate,tx.dueDate);
+  const fine=d>0?d*CFG.fineRate:0;
+  tx.returnDate=rDate; tx.fine=fine; tx.status='Returned';
+  const bk=getBook(tx.bookId); if(bk) bk.status='Available';
+  if(fine>0){
+    const fId='FN'+String(fines.length+1).padStart(3,'0');
+    fines.push({id:fId,memberId:tx.memberId,bookId:tx.bookId,txId,daysLate:d,amount:fine,status:'Pending'});
+    toast(`📥 Returned. Fine ₹${fine} for ${d} day(s) late.`,'err');
+  } else {
+    toast('📥 Book returned on time!');
+  }
+  // notify next in queue
+  const nxt=bookQueue(tx.bookId)[0];
+  if(nxt){const m=getMember(nxt.memberId);toast(`🔔 Notified: "${bk?.title}" available for ${m?.name}`,'info');}
+  renderIssue();renderBooks();updateBadges();
+}
+
+function showFinePreview(){
+  const txId=document.getElementById('returnTx')?.value;
+  const rd=document.getElementById('returnDate')?.value;
+  const fp=document.getElementById('finePreview');
+  if(!txId||!rd||!fp) return;
+  const tx=transactions.find(t=>t.id===txId);
+  if(!tx){fp.innerHTML='';return;}
+  const d=diffDays(rd,tx.dueDate);
+  fp.innerHTML=d>0
+    ?`<div style="color:var(--danger);font-size:.83rem;background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.3);border-radius:7px;padding:9px;margin-bottom:11px">⚠️ Overdue by ${d} day(s) — Fine: ₹${d*CFG.fineRate}</div>`
+    :`<div style="color:var(--success);font-size:.83rem;margin-bottom:11px">✅ On time — No fine</div>`;
+}
+
+function renderTx(){
+  document.getElementById('txTbl').innerHTML=[...transactions].reverse().map(t=>{
+    const m=getMember(t.memberId),b=getBook(t.bookId);
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem">${t.id}</span></td>
+      <td>${m?.name||t.memberId}</td><td>${b?.title||t.bookId}</td>
+      <td>${t.issueDate}</td><td>${t.dueDate}</td><td>${t.returnDate||'—'}</td>
+      <td>${t.fine>0?`<span style="color:var(--danger)">₹${t.fine}</span>`:'₹0'}</td>
+      <td><span class="badge ${t.status==='Active'?'badge-blue':'badge-green'}">${t.status}</span></td></tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════
+//  RESERVATIONS
+// ═══════════════════════════════════
+function renderReservations(){
+  document.getElementById('allResTbl').innerHTML=reservations.length?[...reservations].reverse().map(r=>{
+    const b=getBook(r.bookId),m=getMember(r.memberId);
+    const qi=bookQueue(r.bookId).findIndex(x=>x.id===r.id);
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem">${r.id}</span></td>
+      <td>${b?.title||r.bookId}</td><td>${m?.name||r.memberId}</td><td>${r.date}</td>
+      <td>${r.status==='Pending'?`<span class="queue-tag">#${qi+1}</span>`:'—'}</td>
+      <td><span class="badge ${r.status==='Pending'?'badge-blue':r.status==='Fulfilled'?'badge-green':'badge-red'}">${r.status}</span></td>
+      <td>${r.status==='Pending'?`<button class="btn btn-success btn-sm" onclick="fulfillRes('${r.id}')">Fulfill</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="cancelRes('${r.id}')">Cancel</button>`:'—'}</td></tr>`;
+  }).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">No reservations yet</td></tr>`;
+}
+
+function fulfillRes(rId){
+  const r=reservations.find(x=>x.id===rId);
+  if(!r||r.status!=='Pending'){toast('Invalid reservation','err');return;}
+  const bk=getBook(r.bookId);
+  if(!bk){toast('Book not found','err');return;}
+  if(bk.status!=='Available'){toast('Return the book first before fulfilling reservation','err');return;}
+  const txId='TX'+String(transactions.length+1).padStart(3,'0');
+  const id=todayStr(), dd=addDays(id,CFG.loanDays);
+  transactions.push({id:txId,memberId:r.memberId,bookId:r.bookId,issueDate:id,dueDate:dd,returnDate:null,fine:0,status:'Active'});
+  bk.status='Issued'; r.status='Fulfilled';
+  toast(`📗 Fulfilled! "${bk.title}" issued to ${getMember(r.memberId)?.name}`);
+  renderReservations();renderBooks();populateDDs();updateBadges();
+}
+
+function cancelRes(rId){
+  const r=reservations.find(x=>x.id===rId);
+  if(r){r.status='Cancelled';toast('Reservation cancelled');renderReservations();updateBadges();}
+}
+
+// ═══════════════════════════════════
+//  FINES
+// ═══════════════════════════════════
+function renderFines(){
+  const isStud=CU.role==='student';
+  const list=isStud?fines.filter(f=>f.memberId===CU.memberId):fines;
+  document.getElementById('finesTbl').innerHTML=list.length?list.map(f=>{
+    const m=getMember(f.memberId),b=getBook(f.bookId);
+    return `<tr>
+      <td>${f.id}</td><td>${m?.name||f.memberId}</td><td>${b?.title||f.bookId}</td>
+      <td>${f.daysLate}</td><td>₹${f.amount}</td>
+      <td><span class="badge ${f.status==='Paid'?'badge-green':'badge-red'}">${f.status}</span></td>
+      <td>${f.status==='Pending'&&!isStud?`<button class="btn btn-success btn-sm" onclick="clearFine('${f.id}')">Mark Paid</button>`:
+           f.status==='Pending'?`<span style="font-size:.79rem;color:var(--muted)">Visit library to pay</span>`:'—'}</td></tr>`;
+  }).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">${isStud?'You have no fines 🎉':'No fines recorded'}</td></tr>`;
+}
+
+function clearFine(id){
+  const f=fines.find(x=>x.id===id);
+  if(f){f.status='Paid';toast('Fine marked as paid!');renderFines();}
+}
+
+// ═══════════════════════════════════
+//  SEARCH
+// ═══════════════════════════════════
+function renderSearch(){
+  const q=(document.getElementById('globalSearch')?.value||'').toLowerCase();
+  const list=books.filter(b=>!q||b.title.toLowerCase().includes(q)||b.author.toLowerCase().includes(q)||b.category.toLowerCase().includes(q)||b.id.toLowerCase().includes(q));
+  document.getElementById('searchTbl').innerHTML=list.map(b=>{
+    const qc=bookQueue(b.id).length;
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)">${b.id}</span></td>
+      <td><strong>${b.title}</strong></td><td>${b.author}</td><td>${b.category}</td><td>${b.publisher}</td>
+      <td><span class="badge ${b.status==='Available'?'badge-green':'badge-yellow'}">${b.status}</span></td>
+      <td>${qc>0?`<span class="queue-tag">${qc} waiting</span>`:'—'}</td></tr>`;
+  }).join('')||`<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">No results</td></tr>`;
+}
+
+// ═══════════════════════════════════
+//  REPORTS
+// ═══════════════════════════════════
+function renderReports(){
+  const tf=fines.reduce((s,f)=>s+f.amount,0);
+  const col=fines.filter(f=>f.status==='Paid').reduce((s,f)=>s+f.amount,0);
+  document.getElementById('rptStats').innerHTML=[
+    {label:'Total Books',val:books.length,sub:'in inventory'},
+    {label:'Total Members',val:members.length,sub:'registered'},
+    {label:'Total Transactions',val:transactions.length,sub:'all time'},
+    {label:'Active Reservations',val:reservations.filter(r=>r.status==='Pending').length,sub:'pending'},
+    {label:'Fines Collected',val:'₹'+col,sub:`of ₹${tf} total`},
+  ].map(s=>`<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-val">${s.val}</div><div class="stat-sub">${s.sub}</div></div>`).join('');
+
+  const bc={};
+  transactions.forEach(t=>bc[t.bookId]=(bc[t.bookId]||0)+1);
+  const top=Object.entries(bc).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  document.getElementById('topBooksTbl').innerHTML=top.map(([id,c])=>{
+    const b=getBook(id);
+    return `<tr><td>${b?.title||id}</td><td style="font-family:'DM Mono',monospace">${c}</td></tr>`;
+  }).join('')||`<tr><td colspan="2" style="color:var(--muted);text-align:center;padding:18px">No data</td></tr>`;
+
+  document.getElementById('borrowersTbl').innerHTML=members.map(m=>{
+    const held=activeTxOf(m.id).length, res=pendResOf(m.id).length, fine=pendFineOf(m.id);
+    if(!held&&!res&&!fine) return '';
+    return `<tr><td>${m.name}</td><td>${held}</td><td>${res}</td>
+      <td>${fine>0?`<span style="color:var(--danger)">₹${fine}</span>`:'₹0'}</td></tr>`;
+  }).filter(Boolean).join('')||`<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:18px">No active borrowers</td></tr>`;
+}
+
+// ═══════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════
+function renderAdmin(){
+  document.getElementById('usersTbl').innerHTML=users.map(u=>{
+    const m=u.memberId?getMember(u.memberId):null;
+    return `<tr>
+      <td><span style="font-family:'DM Mono',monospace;font-size:.78rem">${u.id}</span></td>
+      <td>${u.username}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-red':u.role==='librarian'?'badge-blue':'badge-yellow'}">${u.role}</span></td>
+      <td>${m?m.name:'—'}</td>
+      <td>${u.id!==CU.id?`<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Remove</button>`:
+        '<span style="color:var(--muted);font-size:.78rem">you</span>'}</td></tr>`;
+  }).join('');
+  document.getElementById('cfgFine').value=CFG.fineRate;
+  document.getElementById('cfgMax').value=CFG.maxBooks;
+  document.getElementById('cfgLoan').value=CFG.loanDays;
+  document.getElementById('cfgResMax').value=CFG.maxReserve;
+}
+
+function openUserModal(){['uName','uPass'].forEach(f=>document.getElementById(f).value='');document.getElementById('userModal').classList.add('open');}
+
+function saveUser(){
+  const name=document.getElementById('uName').value.trim();
+  const pass=document.getElementById('uPass').value;
+  const role=document.getElementById('uRole').value;
+  if(!name||!pass){toast('Fill all fields','err');return;}
+  if(users.find(u=>u.username===name)){toast('Username exists','err');return;}
+  const id='U'+String(users.length+1).padStart(3,'0');
+  users.push({id,username:name,password:pass,role,memberId:null});
+  toast('User created');closeModal('userModal');renderAdmin();
+}
+
+function deleteUser(id){
+  users.splice(users.findIndex(u=>u.id===id),1);
+  toast('User removed');renderAdmin();
+}
+
+function saveConfig(){
+  CFG.fineRate=parseInt(document.getElementById('cfgFine').value)||2;
+  CFG.maxBooks=parseInt(document.getElementById('cfgMax').value)||5;
+  CFG.loanDays=parseInt(document.getElementById('cfgLoan').value)||14;
+  CFG.maxReserve=parseInt(document.getElementById('cfgResMax').value)||3;
+  toast('Configuration saved!');
+}
+
+// ═══════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════
+function renderProfile(){
+  const m=CU.memberId?getMember(CU.memberId):null;
+  document.getElementById('profAvatar').textContent=CU.username[0].toUpperCase();
+  document.getElementById('profName').textContent=m?m.name:CU.username;
+  document.getElementById('profRole').textContent=CU.role;
+  document.getElementById('profFullName').value=m?.name||'';
+  document.getElementById('profEmail').value=m?.email||'';
+  document.getElementById('profPhone').value=m?.phone||'';
+}
+
+function saveProfile(){
+  const m=CU.memberId?getMember(CU.memberId):null;
+  if(!m){toast('No member profile linked','err');return;}
+  m.name=document.getElementById('profFullName').value.trim()||m.name;
+  m.email=document.getElementById('profEmail').value.trim()||m.email;
+  m.phone=document.getElementById('profPhone').value.trim()||m.phone;
+  toast('Profile updated!');renderProfile();
+}
+
+function changePass(){
+  const p1=document.getElementById('newPass1').value;
+  const p2=document.getElementById('newPass2').value;
+  if(!p1||!p2){toast('Enter both password fields','err');return;}
+  if(p1!==p2){toast('Passwords do not match','err');return;}
+  CU.password=p1;
+  document.getElementById('newPass1').value=''; document.getElementById('newPass2').value='';
+  toast('Password updated!');
+}
+</script>
+</body>
+</html>
